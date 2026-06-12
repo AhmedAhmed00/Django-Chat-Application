@@ -1,0 +1,22 @@
+{% extends 'core/base.html' %}
+
+{% block content %}
+<main class="flex min-h-[calc(100vh-64px)] items-center justify-center px-6 py-12 text-center">
+    <section class="max-w-3xl">
+        <h1 class="text-4xl font-bold tracking-tight text-slate-900 sm:text-5xl">
+            Welcome to Django Chat App
+        </h1>
+        <p class="mt-4 text-lg text-slate-600">
+            Login or create an account to start chatting.
+        </p>
+        <div class="mt-8 flex flex-wrap justify-center gap-3">
+            <a href="{% url 'login-page' %}" class="rounded-md bg-teal-700 px-5 py-3 font-semibold text-white hover:bg-teal-800">
+                Login
+            </a>
+            <a href="{% url 'register-page' %}" class="rounded-md border border-teal-700 px-5 py-3 font-semibold text-teal-700 hover:bg-teal-50">
+                Register
+            </a>
+        </div>
+    </section>
+</main>
+{% endblock content %}

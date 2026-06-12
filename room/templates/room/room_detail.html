@@ -1,0 +1,145 @@
+{% extends 'core/base.html' %}
+
+{% block content %}
+<main class="mx-auto flex min-h-[calc(100vh-64px)] max-w-5xl flex-col px-4 py-6 sm:px-6">
+    <section class="mb-4 flex flex-col gap-3 border-b border-slate-200 pb-5 sm:flex-row sm:items-center sm:justify-between">
+        <div>
+            <a href="{% url 'room-list' %}" class="text-sm font-semibold text-teal-700 hover:text-teal-900">Back to rooms</a>
+            <h1 class="mt-2 text-3xl font-bold tracking-tight text-slate-900">{{ room.name }}</h1>
+            <p class="mt-1 text-sm text-slate-500">/{{ room.slug }}</p>
+        </div>
+        <div class="flex w-fit items-center gap-2 rounded-md bg-white px-3 py-2 text-sm font-semibold text-slate-700 shadow-sm ring-1 ring-slate-200">
+            <span id="connection-status" class="h-2.5 w-2.5 rounded-full bg-slate-400" title="Connecting…"></span>
+            {{ messages|length }} messages
+        </div>
+    </section>
+
+    <section class="flex-1 overflow-hidden rounded-lg border border-slate-200 bg-white shadow-sm">
+        <div class="flex h-[520px] flex-col">
+            <div id="chat-log" class="flex-1 space-y-4 overflow-y-auto bg-slate-50 px-4 py-5 sm:px-6">
+                {% for message in messages %}
+                    <article class="flex {% if message.user_id == user.id %}justify-end{% else %}justify-start{% endif %}">
+                        <div class="max-w-[82%] sm:max-w-[68%]">
+                            <div class="mb-1 flex items-center gap-2 {% if message.user_id == user.id %}justify-end{% endif %}">
+                                <span class="text-sm font-semibold text-slate-700">{{ message.display_name }}</span>
+                                <span class="text-xs text-slate-400">{{ message.created_at|date:"g:i A" }}</span>
+                            </div>
+                            <p class="rounded-lg px-4 py-3 text-sm leading-6 shadow-sm {% if message.user_id == user.id %}bg-teal-700 text-white{% else %}border border-slate-200 bg-white text-slate-700{% endif %}">
+                                {{ message.body }}
+                            </p>
+                        </div>
+                    </article>
+                {% empty %}
+                    <p id="chat-empty-state" class="text-center text-sm text-slate-500">No messages yet. Start the conversation.</p>
+                {% endfor %}
+            </div>
+
+            <form id="chat-form" class="border-t border-slate-200 bg-white p-4">
+                <div class="flex gap-3">
+                    <input
+                        id="chat-message-input"
+                        type="text"
+                        placeholder="Connecting…"
+                        autocomplete="off"
+                        disabled
+                        class="min-w-0 flex-1 rounded-md border border-slate-300 px-4 py-3 text-sm text-slate-900 focus:border-teal-600 focus:outline-none focus:ring-2 focus:ring-teal-600/20 disabled:bg-slate-100 disabled:text-slate-500"
+                    >
+                    <button
+                        type="submit"
+                        class="rounded-md bg-teal-700 px-5 py-3 text-sm font-semibold text-white hover:bg-teal-800"
+                    >
+                        Send
+                    </button>
+                </div>
+            </form>
+        </div>
+    </section>
+</main>
+
+<script>
+    const roomSlug = "{{ room.slug }}";
+    const currentUsername = "{{ user.username|default:''|escapejs }}";
+    const protocol = window.location.protocol === "https:" ? "wss:" : "ws:";
+    const chatSocket = new WebSocket(`${protocol}//${window.location.host}/ws/${roomSlug}/`);
+    const statusDot = document.getElementById("connection-status");
+    const chatLog = document.getElementById("chat-log");
+    const chatForm = document.getElementById("chat-form");
+    const chatInput = document.getElementById("chat-message-input");
+
+    function setConnectionStatus(colorClass, title) {
+        statusDot.classList.remove("bg-slate-400", "bg-emerald-500", "bg-red-500");
+        statusDot.classList.add(colorClass);
+        statusDot.title = title;
+    }
+
+    function appendMessage({ username, message }) {
+        document.getElementById("chat-empty-state")?.remove();
+
+        const isCurrentUser = username === currentUsername;
+        const time = new Date().toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
+
+        const article = document.createElement("article");
+        article.className = `flex ${isCurrentUser ? "justify-end" : "justify-start"}`;
+
+        const wrapper = document.createElement("div");
+        wrapper.className = "max-w-[82%] sm:max-w-[68%]";
+
+        const meta = document.createElement("div");
+        meta.className = `mb-1 flex items-center gap-2 ${isCurrentUser ? "justify-end" : ""}`;
+
+        const nameSpan = document.createElement("span");
+        nameSpan.className = "text-sm font-semibold text-slate-700";
+        nameSpan.textContent = username;
+
+        const timeSpan = document.createElement("span");
+        timeSpan.className = "text-xs text-slate-400";
+        timeSpan.textContent = time;
+
+        meta.append(nameSpan, timeSpan);
+
+        const body = document.createElement("p");
+        body.className = `rounded-lg px-4 py-3 text-sm leading-6 shadow-sm ${isCurrentUser ? "bg-teal-700 text-white" : "border border-slate-200 bg-white text-slate-700"}`;
+        body.textContent = message;
+
+        wrapper.append(meta, body);
+        article.appendChild(wrapper);
+        chatLog.appendChild(article);
+        chatLog.scrollTop = chatLog.scrollHeight;
+    }
+
+    chatSocket.onopen = () => {
+        setConnectionStatus("bg-emerald-500", "Connected");
+        chatInput.disabled = false;
+        chatInput.placeholder = "Type a message…";
+    };
+
+    chatSocket.onmessage = (event) => {
+        appendMessage(JSON.parse(event.data));
+    };
+
+    chatSocket.onclose = () => {
+        setConnectionStatus("bg-red-500", "Disconnected");
+        chatInput.disabled = true;
+    };
+
+    chatSocket.onerror = () => {
+        setConnectionStatus("bg-red-500", "Connection error");
+        chatInput.disabled = true;
+    };
+
+    chatForm.addEventListener("submit", (event) => {
+        event.preventDefault();
+
+        const message = chatInput.value.trim();
+        if (!message || chatSocket.readyState !== WebSocket.OPEN) {
+            return;
+        }
+
+        chatSocket.send(JSON.stringify({ message }));
+        chatInput.value = "";
+        chatInput.focus();
+    });
+
+    chatLog.scrollTop = chatLog.scrollHeight;
+</script>
+{% endblock content %}

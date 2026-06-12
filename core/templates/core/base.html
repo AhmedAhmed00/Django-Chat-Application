@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <title>Django Chat App</title>
+</head>
+<body class="min-h-screen bg-slate-50 text-slate-900">
+ <nav class="flex items-center justify-between bg-teal-800 px-4 py-3 shadow-sm">
+    <a href="{% url 'home-page' %}" class="text-lg font-bold text-white">
+        Django Chat App
+    </a>
+
+    <div class="flex items-center gap-4">
+        {% if user.is_authenticated %}
+            <span class="text-sm text-teal-200">Hello, {{ user.username }}!</span>
+            <a href="{% url 'room-list' %}" class="rounded-md bg-white px-3 py-2 text-sm font-semibold text-teal-800 hover:bg-teal-50">
+                Rooms
+            </a>
+           
+            <a href="{% url 'logout' %}" class="rounded-md bg-white px-3 py-2 text-sm font-semibold text-teal-800 hover:bg-teal-50">
+                Logout
+            </a>
+            
+        {% else %}
+            <a href="{% url 'login-page' %}" class="text-white hover:text-teal-200">Login</a>
+            <a href="{% url 'register-page' %}" class="rounded-md bg-white px-3 py-2 text-sm font-semibold text-teal-800 hover:bg-teal-50">
+                Register
+            </a>
+        {% endif %}
+    </div>
+</nav>
+
+    {% block content %}
+    {% endblock content %}
+</body>
+</html>

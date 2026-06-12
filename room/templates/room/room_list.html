@@ -1,0 +1,37 @@
+{% extends 'core/base.html' %}
+
+{% block content %}
+<main class="mx-auto max-w-5xl px-6 py-10">
+    <div class="mb-8 flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
+        <div>
+            <h1 class="text-3xl font-bold tracking-tight text-slate-900">Rooms</h1>
+            <p class="mt-2 text-slate-600">Choose a room and start chatting with everyone inside.</p>
+        </div>
+        <span class="inline-flex w-fit rounded-md bg-teal-50 px-3 py-2 text-sm font-semibold text-teal-800">
+            {{ rooms|length }} available
+        </span>
+    </div>
+
+    {% if rooms %}
+        <section class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            {% for room in rooms %}
+                <article class="rounded-lg border border-slate-200 bg-white p-5 shadow-sm transition hover:-translate-y-0.5 hover:border-teal-300 hover:shadow-md">
+                    <div class="flex h-12 w-12 items-center justify-center rounded-md bg-teal-700 text-lg font-bold uppercase text-white">
+                        {{ room.name|slice:":1" }}
+                    </div>
+                    <h2 class="mt-5 text-xl font-bold text-slate-900">{{ room.name }}</h2>
+                    <p class="mt-2 text-sm text-slate-500">/{{ room.slug }}</p>
+                    <a href="{% url 'room-detail' room.slug %}" class="mt-5 inline-flex w-full items-center justify-center rounded-md bg-teal-700 px-4 py-2.5 text-sm font-semibold text-white hover:bg-teal-800">
+                        Enter room
+                    </a>
+                </article>
+            {% endfor %}
+        </section>
+    {% else %}
+        <section class="rounded-lg border border-dashed border-slate-300 bg-white px-6 py-12 text-center">
+            <h2 class="text-xl font-semibold text-slate-900">No rooms yet</h2>
+            <p class="mt-2 text-slate-600">Run the room seed command to add starter chat rooms.</p>
+        </section>
+    {% endif %}
+</main>
+{% endblock content %}

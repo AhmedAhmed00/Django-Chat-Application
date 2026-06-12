@@ -1,0 +1,51 @@
+{% extends 'core/base.html' %}
+
+{% block content %}
+<main class="flex min-h-[calc(100vh-64px)] items-center justify-center px-4 py-10">
+    <section class="w-full max-w-md rounded-lg bg-white p-8 shadow-md">
+        <h1 class="text-center text-2xl font-bold text-slate-900">Login to Your Account</h1>
+        <p class="mt-2 text-center text-sm text-slate-600">
+            Welcome back to Django Chat App.
+        </p>  
+
+        <form class="mt-8 space-y-5" method="post" action="{% url 'login' %}">
+            {% csrf_token %}
+            <div>
+                <label for="username" class="block text-sm font-medium text-slate-700">Username</label>
+                <input
+                    id="username"
+                    name="username"
+                    type="text"
+                    autocomplete="username"
+                    required
+                    class="mt-2 w-full rounded-md border border-slate-300 px-3 py-2 text-slate-900 outline-none focus:border-teal-600 focus:ring-2 focus:ring-teal-100"
+                >
+            </div>
+
+            <div>
+                <label for="password" class="block text-sm font-medium text-slate-700">Password</label>
+                <input
+                    id="password"
+                    name="password"
+                    type="password"
+                    autocomplete="current-password"
+                    required
+                    class="mt-2 w-full rounded-md border border-slate-300 px-3 py-2 text-slate-900 outline-none focus:border-teal-600 focus:ring-2 focus:ring-teal-100"
+                >
+            </div>
+
+            <button
+                type="submit"
+                class="w-full rounded-md bg-teal-700 px-4 py-2 font-semibold text-white hover:bg-teal-800 focus:outline-none focus:ring-2 focus:ring-teal-200"
+            >
+                Login
+            </button>
+        </form>
+
+        <p class="mt-6 text-center text-sm text-slate-600">
+            Do not have an account?
+            <a href="{% url 'register-page' %}" class="font-semibold text-teal-700 hover:text-teal-800">Register</a>
+        </p>
+    </section>
+</main>
+{% endblock content %}
